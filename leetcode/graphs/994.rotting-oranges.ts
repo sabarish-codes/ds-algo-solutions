@@ -1,3 +1,10 @@
+/*
+ * @lc app=leetcode id=994 lang=typescript
+ *
+ * [994] Rotting Oranges
+ */
+
+// @lc code=start
 function orangesRotting(grid: number[][]): number {
     let minutes = 0;
     const ROWS = grid.length;
@@ -34,5 +41,5 @@ function orangesRotting(grid: number[][]): number {
     }
     return fresh ? -1 : minutes;
 };
+// @lc code=end
 
-//time - O(n*m) space - O(n*m)
