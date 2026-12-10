@@ -80,60 +80,58 @@
 
 // @lc code=start
 function pacificAtlantic(heights: number[][]): number[][] {
-    const result: number[][] = [];
-    const M = heights.length;
-    const N = heights[0].length;
-    const pacificCells = new Set<number>();
-    const atlanticCells = new Set<number>();
+    const ROWS = heights.length;
+    const COLS = heights[0].length;
+    const pacific = new Set<number>();
+    const atlantic = new Set<number>();
 
-    for(let i=0; i<M; i++){
-        for(let j=0; j<N; j++){
-            const isPacificCell = pacificCells.has((i*N)+j) || isPacific(i, j);
-            const isAtlanticCell = atlanticCells.has((i*N)+j) || isAtlantic(i, j);
-            if(isPacificCell && isAtlanticCell) result.push([i, j]);
-        }
+    for(let i=0; i<ROWS; i++){
+        pacific.add((i*COLS));
+        atlantic.add((i*COLS)+COLS-1);
     }
-    return result;
-
-    function isPacific(r: number, c: number, h: number = 100001, visited = new Set<number>()): boolean {
-        if(r<0 || c<0 || r>=M || c>=N) return false;
-        const height = heights[r][c];
-        if(height > h) return false;
-        const key = (r*N)+c;
-        if(visited.has(key)) return false;
-        visited.add(key);
-        if( r===0 ||
-            c===0 ||
-            isPacific(r-1, c, height, visited) ||
-            isPacific(r, c-1, height, visited) ||
-            isPacific(r+1, c, height, visited) ||
-            isPacific(r, c+1, height, visited)
-        ){
-            pacificCells.add(key);
-            return true;
-        }
-        return false;
+    for(let j=0; j<COLS; j++){
+        pacific.add(j);
+        atlantic.add(((ROWS-1)*COLS) + j);
     }
 
-    function isAtlantic(r: number, c: number, h: number = 100001, visited = new Set<number>()): boolean {
-        if(r<0 || c<0 || r>=M || c>=N) return false;
-        const height = heights[r][c];
-        if(height > h) return false;
-        const key = (r*N)+c;
-        if(visited.has(key)) return false;
-        visited.add(key);
-        if( r===M-1 || 
-            c===N-1 ||
-            isAtlantic(r-1, c, height, visited) ||
-            isAtlantic(r, c-1, height, visited) ||
-            isAtlantic(r+1, c, height, visited) ||
-            isAtlantic(r, c+1, height, visited)
-        ){
-            atlanticCells.add(key);
-            return true;
+    bfs(pacific);
+    bfs(atlantic);
+    const pacificAtlantic: number[][] = [];
+
+    for(let i=0; i<ROWS; i++){
+        for(let j=0; j<COLS; j++){
+            if(pacific.has((i*COLS)+j) && atlantic.has((i*COLS)+j))
+                pacificAtlantic.push([i, j]);
         }
-        return false;
     }
+    return pacificAtlantic;
+
+
+    function bfs(visited: Set<number>): void {
+
+        for(const key of visited){
+            const r = Math.floor(key/COLS);
+            const c = key%COLS;
+            const height = heights[r][c];
+
+            for(const [dr, dc] of [[-1, 0], [0, -1], [1, 0], [0, 1]]){
+                const row = r + dr;
+                const col = c + dc;
+                if(row<0 || col<0 || row>=ROWS || col>=COLS) continue;
+                else if(visited.has((row*COLS) + col)) continue;
+                else if(heights[row][col] < height) continue;
+                else{
+                    visited.add((row*COLS) + col);
+                }
+            }
+        }
+    }
+
 };
+
+/*
+time - O(m*n)
+space - O(m*n)
+*/
 // @lc code=end
 
