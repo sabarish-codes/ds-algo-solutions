@@ -71,40 +71,32 @@
 function solve(board: string[][]): void {
     const ROWS = board.length;
     const COLS = board[0].length;
-    const visited = new Set<number>();
+    const notSurrounded: number[] = [];
 
-    for(let i=1; i<ROWS-1; i++){
-        for(let j=1; j<COLS-1; j++){
-            if(board[i][j]==='O' && !visited.has((i*COLS) + j))
-                surround((i*COLS) + j);
-        }
+    function mark(r: number, c: number) {
+        if(r<0 || c<0 || r>=ROWS || c>=COLS || board[r][c]!=='O') return;
+        board[r][c] = '#';
+        notSurrounded.push((r*COLS) + c);
     }
 
-    function surround(k: number) {
-        const queue = new Set<number>();
-        queue.add(k);
-        for(const key of queue){
-            const R = Math.floor(key/COLS);
-            const C = key%COLS;
-            for(const [dr, dc] of [[-1,0], [0,-1], [1,0], [0,1]]){
-                const row = R + dr;
-                const col = C + dc;
-                if(row<0 || col<0 || row>=ROWS || col>=COLS) continue;
-                else if(board[row][col] === 'X') continue;
-                else if(queue.has((row*COLS) + col)) continue;
-                else if(visited.has((row*COLS) + col)) return; // connected to an edge 'O'
-                else if(row===0 || col===0 || row===ROWS-1 || col===COLS-1) return;
-                else{
-                    visited.add((row*COLS) + col);
-                    queue.add((row*COLS) + col);
-                }
-            }
-        }
-        for(const key of queue){
-            const row = Math.floor(key/COLS);
-            const col = key%COLS;
-            board[row][col] = 'X';
-            visited.delete(key);
+    for(let i=0; i<ROWS; i++){
+        mark(i, 0); mark(i, COLS-1);
+    }
+    for(let j=0; j<COLS; j++){
+        mark(0, j); mark(ROWS-1, j);
+    }
+
+    while(notSurrounded.length){
+        const key = notSurrounded.pop()!;
+        const row = Math.floor(key/COLS);
+        const col = key%COLS;
+        mark(row-1, col); mark(row, col-1); mark(row+1, col); mark(row, col+1);
+    }
+
+    for(let i=0; i<ROWS; i++){
+        for(let j=0; j<COLS; j++){
+            if(board[i][j] === '#') board[i][j] = 'O';
+            else if(board[i][j] === 'O') board[i][j] = 'X';
         }
     }
 };
