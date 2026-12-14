@@ -57,7 +57,40 @@
  */
 
 // @lc code=start
+
 function findRedundantConnection(edges: number[][]): number[] {
+    const n = edges.length;
+    const adj = Array.from({length: n+1}, () => [] as number[]);
+    const degree = new Array<number>(n+1).fill(0);
+    for(const [u,v] of edges){ 
+        adj[u].push(v); 
+        adj[v].push(u); 
+        degree[u]++;
+        degree[v]++;
+    }
+    let leaves:number[] = [];
+    for(let i=1; i<=n; i++){
+        if(degree[i] === 1) leaves.push(i);
+    }
+    const removed = new Set<number>();
+    for(const l of leaves){
+        removed.add(l);
+        for(const neighbor of adj[l]){
+            degree[neighbor]--;
+            if(degree[neighbor] === 1) leaves.push(neighbor);
+        }
+    }
+    for(let i=n-1; i>=0; i--){
+        const [u,v] = edges[i];
+        if(!removed.has(u) && !removed.has(v)) return [u,v];
+    }
+    return [];
+};
+// time - O(n) here V=E
+// space - O(n)
+
+
+function findRedundantConnectionBruteForce(edges: number[][]): number[] {
     const graph = Array.from({length: edges.length+1}, () => new Set<number>());
     for(const [u,v] of edges){
         graph[u].add(v);
@@ -90,7 +123,6 @@ function findRedundantConnection(edges: number[][]): number[] {
     }
     return [];
 };
-
 // time - O(n^2)
 // space - O(n)
 // @lc code=end
@@ -138,6 +170,6 @@ class UnionFind {
         return this.find(u) === this.find(v);
     }
 }
-    
+
 */
 
