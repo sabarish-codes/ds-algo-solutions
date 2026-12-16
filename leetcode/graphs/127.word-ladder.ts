@@ -67,66 +67,74 @@
 
 // @lc code=start
 function ladderLength(beginWord: string, endWord: string, wordList: string[]): number {
-    const n = beginWord.length;
-    const graph = new Map<string, string[]>();
 
-    for(const word1 of [beginWord, ...wordList]){ 
-        graph.set(word1, []);
-        // compare each word with all other words
-        for(const word2 of wordList){ 
-            if(word2 === word1) continue;
-            // to track the number of different characters
-            let difference = 0;
-            for(let i=0; i<n; i++){
-                if(word1[i] !== word2[i]) difference++;
+    const wordSet = new Set<string>(wordList);
+    if(!wordSet.has(endWord)) return 0;
+
+    const findNeighbors = (word1: string): string[] => {
+        const neighbors: string[] = [];
+        // instead of comparing word1 with every other word in word list
+        // we create every possible combination of letters and check whether the word is in word list
+        const aValue = 'a'.charCodeAt(0);
+        for(let i=0; i<word1.length; i++){
+            for(let j=0; j<26; j++){
+                const char = String.fromCharCode(aValue + j);
+                const word2 = word1.slice(0, i) + char + word1.slice(i+1);
+                if(wordSet.has(word2) && word1!==word2) neighbors.push(word2);
             }
-            // add as a neighbor if they differ by atmost 1 char
-            if(difference <= 1) graph.get(word1)?.push(word2);
         }
+        return neighbors;
     }
     
     const bfs = (): number => {
-        const visited = new Set<string>();
         let queue: string[] = [beginWord];
         let steps = 1;
-        visited.add(beginWord);
+        wordSet.delete(beginWord);
 
         while(queue.length){
             const nextQueue: string[] = [];
             steps++;
-            for(const q of queue){
-                const neighbors = graph.get(q)!;
+            for(const word of queue){
+                const neighbors = findNeighbors(word);
                 for(const next of neighbors){
                     if(next === endWord) return steps;
-                    if(visited.has(next)) continue;
                     else{
                         nextQueue.push(next);
-                        visited.add(next);
+                        wordSet.delete(next);
                     }
                 }
-                queue = nextQueue;
             }
+            queue = nextQueue;
         }
         return 0;
     }
+
     return bfs();
 };
 /*
+Note:
+Instead of searching neighbors for each string (brute force) way, we can generate the possible strings 
+and check this can be a neighbor ?
+This should be called "GENERATE AND TEST"
+
+Question to ask - "Am I searching through a collection to find something whose possible values I can generate directly?"
+Here, list has 5000 words, but a word can have maximum of 260 neighbors alone
+
 n - number of words, m - length of words
 
 Time:
-Traversing outer word - n
-Traversing inner word - n
-Traversing to compare each letter - m
-so, For creating graph - n * (n*m) - O(n^2m) - since m is 10 so, O(n^2)
-BFS is O(v+e), here vertices is n and edges can be n*(n-1) so, O(n^2)
-Overall - O(n^2)
+Creating wordSet - n*m
+Finding neighbors for 1 word - m * m * 26, so m^2
+Finding neighbors for n words - n * m^2
+Overall - O(n * m^2)
+
 
 Space:
-To store Graph - v + e, here v=n, e=n*(n-1)
-visited set - n
-queue - cannot exceed maximum outdegree , roughly n
-Overall - O(v+e)
+For wordSet - n*m
+For finding neighbors - Possible neighbors * space for 1 neighbor = (26m) * (m) = m^2
+For bfs - queue and neighbors can't take more than n*m
+So, (nm) + (m^2) + (nm) = O(nm + m^2)
+Overall - O(nm)
 */
 
 // @lc code=end
